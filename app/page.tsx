@@ -3,8 +3,9 @@
 import { useState, useMemo } from 'react';
 import { Expense, ExpenseFilters } from './types';
 import { useExpenses, ExpenseFormData } from './hooks/useExpenses';
-import { computeDashboardStats, filterExpenses, exportToCSV, formatCurrency } from './lib/utils';
+import { computeDashboardStats, filterExpenses, formatCurrency } from './lib/utils';
 import { Modal } from './components/ui/Modal';
+import { ExportModal } from './components/export/ExportModal';
 import { ToastContainer, ToastType } from './components/ui/Toast';
 import { ExpenseForm } from './components/expenses/ExpenseForm';
 import { ExpenseCard } from './components/expenses/ExpenseCard';
@@ -28,6 +29,7 @@ export default function HomePage() {
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isExportOpen, setIsExportOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -67,11 +69,6 @@ export default function HomePage() {
     deleteExpense(id);
     setDeleteConfirmId(null);
     showToast('Expense deleted.', 'info');
-  }
-
-  function handleExport() {
-    exportToCSV(filteredExpenses);
-    showToast(`Exported ${filteredExpenses.length} expense${filteredExpenses.length !== 1 ? 's' : ''} to CSV`);
   }
 
   if (!isLoaded) {
@@ -127,17 +124,30 @@ export default function HomePage() {
               </button>
             </nav>
 
-            {/* Add button */}
-            <button
-              onClick={() => setIsFormOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span className="hidden sm:inline">Add Expense</span>
-              <span className="sm:hidden">Add</span>
-            </button>
+            {/* Header actions */}
+            <div className="flex items-center gap-2">
+              {expenses.length > 0 && (
+                <button
+                  onClick={() => setIsExportOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2 border border-gray-200 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span className="hidden sm:inline">Export</span>
+                </button>
+              )}
+              <button
+                onClick={() => setIsFormOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                <span className="hidden sm:inline">Add Expense</span>
+                <span className="sm:hidden">Add</span>
+              </button>
+            </div>
           </div>
 
           {/* Mobile tabs */}
@@ -179,7 +189,7 @@ export default function HomePage() {
             onFiltersChange={setFilters}
             onEdit={setEditingExpense}
             onDelete={setDeleteConfirmId}
-            onExport={handleExport}
+            onExport={() => setIsExportOpen(true)}
             onAddExpense={() => setIsFormOpen(true)}
           />
         )}
@@ -236,6 +246,14 @@ export default function HomePage() {
       {/* Toasts */}
       <ToastContainer
         toasts={toasts.map((t) => ({ ...t, onDismiss: () => dismissToast(t.id) }))}
+      />
+
+      {/* Export modal */}
+      <ExportModal
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+        expenses={expenses}
+        onSuccess={(msg) => showToast(msg)}
       />
     </div>
   );
