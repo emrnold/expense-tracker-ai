@@ -5,6 +5,7 @@ import { Expense, ExpenseFilters } from './types';
 import { useExpenses, ExpenseFormData } from './hooks/useExpenses';
 import { computeDashboardStats, filterExpenses, exportToCSV, formatCurrency } from './lib/utils';
 import { Modal } from './components/ui/Modal';
+import { CloudExportDrawer } from './components/cloud-export/CloudExportDrawer';
 import { ToastContainer, ToastType } from './components/ui/Toast';
 import { ExpenseForm } from './components/expenses/ExpenseForm';
 import { ExpenseCard } from './components/expenses/ExpenseCard';
@@ -28,6 +29,7 @@ export default function HomePage() {
 
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isCloudExportOpen, setIsCloudExportOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -127,17 +129,32 @@ export default function HomePage() {
               </button>
             </nav>
 
-            {/* Add button */}
-            <button
-              onClick={() => setIsFormOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              <span className="hidden sm:inline">Add Expense</span>
-              <span className="sm:hidden">Add</span>
-            </button>
+            {/* Header actions */}
+            <div className="flex items-center gap-2">
+              {expenses.length > 0 && (
+                <button
+                  onClick={() => setIsCloudExportOpen(true)}
+                  className="flex items-center gap-2 px-3 py-2 border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors"
+                  title="Export & Sync"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                  </svg>
+                  <span className="hidden sm:inline">Export & Sync</span>
+                </button>
+              )}
+              <button
+                onClick={() => setIsFormOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                <span className="hidden sm:inline">Add Expense</span>
+                <span className="sm:hidden">Add</span>
+              </button>
+            </div>
           </div>
 
           {/* Mobile tabs */}
@@ -236,6 +253,14 @@ export default function HomePage() {
       {/* Toasts */}
       <ToastContainer
         toasts={toasts.map((t) => ({ ...t, onDismiss: () => dismissToast(t.id) }))}
+      />
+
+      {/* Cloud export drawer */}
+      <CloudExportDrawer
+        isOpen={isCloudExportOpen}
+        onClose={() => setIsCloudExportOpen(false)}
+        expenses={expenses}
+        onSuccess={(msg) => showToast(msg)}
       />
     </div>
   );
