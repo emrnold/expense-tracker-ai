@@ -96,15 +96,13 @@ function doExportPDF(expenses: Expense[], filename: string) {
     </tr>
   </tbody>
 </table>
+<script>window.addEventListener('load', function() { window.print(); });</script>
 </body></html>`;
 
-  const win = window.open('', '_blank');
-  if (win) {
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => win.print(), 300);
-  }
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 // ── Format option cards ───────────────────────────────────────────────────────
