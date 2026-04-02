@@ -169,7 +169,7 @@ export default function HomePage() {
       {/* Main content */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {activeTab === 'dashboard' && (
-          <DashboardTab stats={stats} expenses={expenses} onAddExpense={() => setIsFormOpen(true)} />
+          <DashboardTab stats={stats} expenses={expenses} onAddExpense={() => setIsFormOpen(true)} onExport={() => { exportToCSV(expenses); showToast(`Exported ${expenses.length} expense${expenses.length !== 1 ? 's' : ''} to CSV`); }} />
         )}
         {activeTab === 'expenses' && (
           <ExpensesTab
@@ -247,9 +247,10 @@ interface DashboardTabProps {
   stats: ReturnType<typeof computeDashboardStats>;
   expenses: Expense[];
   onAddExpense: () => void;
+  onExport: () => void;
 }
 
-function DashboardTab({ stats, expenses, onAddExpense }: DashboardTabProps) {
+function DashboardTab({ stats, expenses, onAddExpense, onExport }: DashboardTabProps) {
   if (expenses.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
@@ -274,6 +275,19 @@ function DashboardTab({ stats, expenses, onAddExpense }: DashboardTabProps) {
 
   return (
     <div className="space-y-6">
+      {/* Export button */}
+      <div className="flex justify-end">
+        <button
+          onClick={onExport}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export Data
+        </button>
+      </div>
+
       {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
